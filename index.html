@@ -234,7 +234,7 @@ async function start() {
       },
       onMessage: (m) => {
         const who = (m.source ?? m.role) === "user" ? "me" : "ai";
-        addMsg(who, m.message ?? m.text ?? "");
+        addMsg(who, String(m.message ?? m.text ?? "").replace(/[[^]]{1,12}]s*/g, "").trim());
       },
       onModeChange: (m) => {
         mode = m?.mode ?? m;
