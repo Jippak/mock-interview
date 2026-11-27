@@ -5,74 +5,83 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>목소리 면접실</title>
 <meta name="description" content="일레븐랩스 음성 AI 면접관과 목소리로 연습하는 모의 면접">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<!-- 깃허브 공개 디자인 도구: Pretendard 글꼴(orioncactus/pretendard), Lucide 아이콘(lucide-icons/lucide) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 <style>
-/* 왼쪽: 분야 고르기와 시작 / 오른쪽: 면접관 상태와 대화 기록. 좁은 화면에서는 위아래로 */
+/* 왼쪽: 분야 고르기와 시작 / 오른쪽: 면접관 상태, 소리 막대, 대화 기록. 좁은 화면에서는 위아래로 */
 :root{
   --bg:#ffffff; --fg:#111827; --muted:#4b5563; --line:#d6dbe4; --soft:#f3f5f9;
-  --blue:#1D4ED8; --blue-soft:#e8eefc; --mark:#FDE047; --red:#DC2626; --red-soft:#fdecec; --green:#15803d;
-  --sans:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --blue:#1D4ED8; --blue-soft:#e8eefc; --mark:#FDE047; --red:#DC2626; --red-soft:#fdecec; --green:#15803d; --green-soft:#e7f6ec;
+  --sans:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
 }
 @media (prefers-color-scheme: dark){:root{
   --bg:#0f1420; --fg:#e8ecf4; --muted:#a3adbf; --line:#2c3547; --soft:#171e2c;
-  --blue:#7ea2ff; --blue-soft:#1b2744; --mark:#facc15; --red:#f87171; --red-soft:#3a1d22; --green:#4ade80; color-scheme:dark}}
+  --blue:#7ea2ff; --blue-soft:#1b2744; --mark:#facc15; --red:#f87171; --red-soft:#3a1d22; --green:#4ade80; --green-soft:#16301f; color-scheme:dark}}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--fg);font:16px/1.65 var(--sans);word-break:keep-all}
 .wrap{max-width:1040px;margin:0 auto;padding-block:36px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
 header{display:flex;flex-direction:column;gap:10px}
-.tag{align-self:flex-start;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--blue);background:var(--blue-soft);border-radius:999px;padding:3px 12px}
-h1{margin:0;font-size:clamp(28px,5vw,40px);font-weight:900;letter-spacing:-.02em;line-height:1.25;text-wrap:balance}
+.tag{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--blue);background:var(--blue-soft);border-radius:999px;padding:3px 12px}
+.tag svg{width:14px;height:14px}
+h1{margin:0;font-size:clamp(28px,5vw,42px);font-weight:800;letter-spacing:-.03em;line-height:1.25;text-wrap:balance}
 mark{background:var(--mark);color:#111827;padding:0 .15em;border-radius:2px}
 .sub{margin:0;color:var(--muted)}
 .grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}
 .panel{border:1.5px solid var(--fg);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0}
-h2{margin:0;font-size:17px;font-weight:700}
+h2{margin:0;font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px}
+h2 svg{width:18px;height:18px;color:var(--blue)}
 .fields{display:flex;flex-wrap:wrap;gap:8px}
 .fields button{font:inherit;font-size:15px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg);border-radius:999px;padding:6px 14px;cursor:pointer}
 .fields button[aria-pressed="true"]{border-color:var(--blue);background:var(--blue);color:#fff;font-weight:700}
+.fields button:disabled{cursor:not-allowed;opacity:.6}
 .fields button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
 input[type=text]{font:inherit;width:100%;border:1.5px solid var(--line);background:var(--bg);color:var(--fg);border-radius:10px;padding:8px 12px}
-.btn{font:inherit;font-weight:700;font-size:17px;border:0;border-radius:12px;padding:14px;cursor:pointer;width:100%}
+.btn{font:inherit;font-weight:700;font-size:17px;border:0;border-radius:12px;padding:14px;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn svg{width:20px;height:20px}
 .btn.start{background:var(--blue);color:#fff}
 .btn.stop{background:var(--red);color:#fff}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-.note{font-size:13px;color:var(--muted);margin:0;display:flex;flex-direction:column;gap:4px}
-.stage{display:flex;align-items:center;gap:18px;padding:6px 0}
-.orb{width:84px;height:84px;border-radius:50%;flex:none;background:var(--soft);border:2px solid var(--line);display:grid;place-items:center;transition:transform .12s ease,border-color .2s}
-.orb svg{width:34px;height:34px;fill:var(--muted)}
-.orb.speaking{border-color:var(--blue)} .orb.speaking svg{fill:var(--blue)}
-.orb.listening{border-color:var(--green)} .orb.listening svg{fill:var(--green)}
+.note{font-size:13px;color:var(--muted);margin:0;display:flex;flex-direction:column;gap:6px}
+.note span{display:flex;gap:6px}
+.note svg{width:15px;height:15px;flex:none;margin-top:3px}
+.stage{display:flex;align-items:center;gap:16px}
+.avatar{width:56px;height:56px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--soft);border:2px solid var(--line);color:var(--muted)}
+.avatar svg{width:26px;height:26px}
+.avatar.speaking{border-color:var(--blue);color:var(--blue)}
+.avatar.listening{border-color:var(--green);color:var(--green)}
 .status{display:flex;flex-direction:column;gap:2px;min-width:0}
 .pill{align-self:flex-start;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--soft);color:var(--muted)}
 .pill.on{background:var(--blue-soft);color:var(--blue)}
+.pill.me{background:var(--green-soft);color:var(--green)}
 .pill.err{background:var(--red-soft);color:var(--red)}
 .status strong{font-size:18px}
-.log{display:flex;flex-direction:column;gap:10px;max-height:460px;overflow-y:auto;padding-right:4px}
+canvas{width:100%;height:72px;display:block;border-radius:12px;background:var(--soft)}
+.log{display:flex;flex-direction:column;gap:10px;max-height:440px;overflow-y:auto;padding-right:4px}
 .empty{color:var(--muted);font-size:15px;border:1.5px dashed var(--line);border-radius:12px;padding:18px}
 .msg{display:flex;flex-direction:column;gap:2px;max-width:88%}
 .msg .who{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--muted)}
 .msg p{margin:0;padding:10px 14px;border-radius:14px;background:var(--soft)}
-.msg.me{align-self:flex-end;text-align:left}
+.msg.me{align-self:flex-end}
 .msg.me .who{align-self:flex-end}
 .msg.me p{background:var(--blue-soft)}
 footer{font-size:13px;color:var(--muted);border-top:1.5px solid var(--line);padding-top:14px}
+footer a{color:inherit}
 @media (max-width:760px){.grid{grid-template-columns:1fr}}
-@media (prefers-reduced-motion:reduce){.orb{transition:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <span class="tag">음성 모의 면접</span>
+    <span class="tag"><i data-lucide="audio-lines"></i>음성 모의 면접</span>
     <h1>목소리로 연습하는 <mark>AI 면접관</mark></h1>
     <p class="sub">분야를 고르고 시작을 누르면, 면접관이 질문 3개를 하고 마지막에 잘한 점·고칠 점·점수를 말해 줘요.</p>
   </header>
 
   <div class="grid">
     <section class="panel" aria-labelledby="setupTitle">
-      <h2 id="setupTitle">1. 지원 분야</h2>
+      <h2 id="setupTitle"><i data-lucide="briefcase"></i>1. 지원 분야</h2>
       <div class="fields" id="fields" role="group" aria-label="지원 분야">
         <button type="button" aria-pressed="true" data-field="공통 인성">공통 인성</button>
         <button type="button" aria-pressed="false" data-field="디자인">디자인</button>
@@ -80,46 +89,47 @@ footer{font-size:13px;color:var(--muted);border-top:1.5px solid var(--line);padd
         <button type="button" aria-pressed="false" data-field="개발">개발</button>
         <button type="button" aria-pressed="false" data-field="">직접 쓰기</button>
       </div>
-      <input type="text" id="customField" maxlength="30" placeholder="예: 호텔 프런트, 간호사" hidden>
-      <h2>2. 면접 시작</h2>
-      <button class="btn start" id="startBtn" type="button">면접 시작</button>
-      <button class="btn stop" id="stopBtn" type="button" hidden>면접 끝내기</button>
+      <input type="text" id="customField" maxlength="30" placeholder="예: 호텔 프런트, 간호사" aria-label="지원 분야 직접 쓰기" hidden>
+      <h2><i data-lucide="mic"></i>2. 면접 시작</h2>
+      <button class="btn start" id="startBtn" type="button"><i data-lucide="play"></i>면접 시작</button>
+      <button class="btn stop" id="stopBtn" type="button" hidden><i data-lucide="square"></i>면접 끝내기</button>
       <div class="note">
-        <span>• 처음 시작할 때 브라우저가 마이크를 써도 되는지 물어요. 허용을 눌러 주세요.</span>
-        <span>• 무료 요금제라 한 달 동안 모두 합쳐 15분까지 쓸 수 있어요. 짧게 연습해 주세요.</span>
-        <span>• 말한 내용은 일레븐랩스 서버로 보내져 처리돼요. 이름이나 연락처는 말하지 마세요.</span>
+        <span><i data-lucide="mic"></i>처음 시작할 때 브라우저가 마이크를 써도 되는지 물어요. 허용을 눌러 주세요.</span>
+        <span><i data-lucide="timer"></i>무료 요금제라 한 달 동안 모두 합쳐 15분까지 쓸 수 있어요. 짧게 연습해 주세요.</span>
+        <span><i data-lucide="shield"></i>말한 내용은 일레븐랩스 서버로 보내져 처리돼요. 이름이나 연락처는 말하지 마세요.</span>
       </div>
     </section>
 
-    <section class="panel" aria-labelledby="roomTitle">
-      <h2 id="roomTitle" class="sr" hidden>면접실</h2>
+    <section class="panel" aria-label="면접실">
       <div class="stage">
-        <div class="orb" id="orb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></div>
+        <div class="avatar" id="avatar" aria-hidden="true"><i data-lucide="user-round"></i></div>
         <div class="status">
           <span class="pill" id="pill">대기 중</span>
           <strong id="statusText">시작을 누르면 면접관이 먼저 인사해요</strong>
         </div>
       </div>
+      <canvas id="wave" width="640" height="72" aria-hidden="true"></canvas>
       <div class="log" id="log" aria-live="polite">
         <div class="empty" id="empty">대화 내용이 여기에 글로 나와요.</div>
       </div>
     </section>
   </div>
 
-  <footer>음성: 일레븐랩스 ElevenAgents · 이 페이지는 GitHub Pages에서 열려요.</footer>
+  <footer>음성: 일레븐랩스 ElevenAgents · 글꼴: Pretendard · 아이콘: Lucide · GitHub Pages로 배포</footer>
 </div>
 
 <script src="config.js"></script>
 <script type="module">
 import { Conversation } from "https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.36.1/+esm";
 
+window.lucide?.createIcons();
 const $ = (id) => document.getElementById(id);
 const agentId = (window.INTERVIEW_CONFIG?.agentId || "").trim();
 let field = "공통 인성";
 let conv = null;
+let mode = "";
 let raf = 0;
 
-// 분야 고르기
 $("fields").addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b || conv) return;
@@ -130,15 +140,12 @@ $("fields").addEventListener("click", (e) => {
   field = custom ? "" : b.dataset.field;
 });
 
-function currentField() {
-  if (field) return field;
-  return $("customField").value.trim().slice(0, 30) || "공통 인성";
-}
+const currentField = () => field || $("customField").value.trim().slice(0, 30) || "공통 인성";
 
-function setStatus(text, kind = "", pill = "") {
+function setStatus(text, pill = "대기 중", kind = "") {
   $("statusText").textContent = text;
-  $("pill").textContent = pill || kind || "대기 중";
-  $("pill").className = "pill" + (kind === "err" ? " err" : pill ? " on" : "");
+  $("pill").textContent = pill;
+  $("pill").className = "pill" + (kind ? " " + kind : "");
 }
 
 function addMsg(who, text) {
@@ -156,36 +163,37 @@ function addMsg(who, text) {
   $("log").scrollTop = $("log").scrollHeight;
 }
 
-function interviewPrompt(f) {
-  return [
-    `너는 한국 회사의 1차 면접관이다. 지원 분야는 "${f}"이다.`,
-    "- 모든 말은 한국어 존댓말로, 한 번에 질문 하나만, 두세 문장 안으로 짧게 한다.",
-    "- 질문은 모두 3개다: ① 자기소개 ② 이 분야와 관련된 경험 ③ 이 분야에서 생길 만한 상황 질문.",
-    "- 답이 짧거나 모호하면 그 질문에 한 번만 구체적으로 되묻는다. 되묻기는 질문 수에 세지 않는다.",
-    "- 3개가 끝나면 피드백을 준다: 잘한 점 하나, 고칠 점 하나, 10점 만점 점수. 그리고 '오늘 면접은 여기까지입니다. 수고하셨습니다.'로 끝낸다.",
-    "- 지원자가 그만하고 싶다고 하면 바로 피드백으로 넘어간다.",
-    "- 지원자에게 이름, 연락처, 주민번호 같은 개인 정보를 묻지 않는다.",
-  ].join("\n");
+// 소리 막대: 면접관이 말할 때는 파랑, 내가 말할 때는 초록
+const cv = $("wave"), ctx = cv.getContext("2d");
+function drawBars(data, color) {
+  const W = cv.width, H = cv.height, n = 48, gap = 4, bw = (W - gap * (n - 1)) / n;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = color;
+  for (let i = 0; i < n; i++) {
+    const v = data ? data[Math.floor(i * data.length / n / 2)] / 255 : 0;
+    const h = Math.max(4, v * (H - 12));
+    ctx.beginPath();
+    ctx.roundRect(i * (bw + gap), (H - h) / 2, bw, h, bw / 2);
+    ctx.fill();
+  }
 }
-
-function firstMessage(f) {
-  return `안녕하세요, 오늘 ${f} 분야 면접을 맡은 면접관입니다. 편하게 말씀해 주세요. 먼저 1분 정도 자기소개 부탁드립니다.`;
+function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+function loop() {
+  if (!conv) { drawBars(null, css("--line")); return; }
+  try {
+    const speaking = mode === "speaking";
+    const data = speaking ? conv.getOutputByteFrequencyData() : conv.getInputByteFrequencyData();
+    drawBars(data, css(speaking ? "--blue" : "--green"));
+  } catch { drawBars(null, css("--line")); }
+  raf = requestAnimationFrame(loop);
 }
-
-function animate() {
-  if (!conv) return;
-  Promise.all([conv.getInputVolume(), conv.getOutputVolume()]).then(([i, o]) => {
-    const v = Math.max(i || 0, o || 0);
-    $("orb").style.transform = `scale(${1 + Math.min(v, 1) * 0.35})`;
-  }).catch(() => {});
-  raf = requestAnimationFrame(animate);
-}
+drawBars(null, css("--line"));
 
 function resetUI() {
-  conv = null;
+  conv = null; mode = "";
   cancelAnimationFrame(raf);
-  $("orb").style.transform = "";
-  $("orb").className = "orb";
+  drawBars(null, css("--line"));
+  $("avatar").className = "avatar";
   $("startBtn").hidden = false;
   $("startBtn").disabled = !agentId;
   $("stopBtn").hidden = true;
@@ -197,71 +205,65 @@ async function start() {
   if (!agentId) return;
   const f = currentField();
   $("startBtn").disabled = true;
-  setStatus("마이크 허락을 기다리고 있어요", "", "준비 중");
+  setStatus("마이크 허락을 기다리고 있어요", "준비 중", "on");
   try {
     await navigator.mediaDevices.getUserMedia({ audio: true });
   } catch {
-    setStatus("마이크를 쓸 수 없어요. 주소창 왼쪽 자물쇠에서 마이크를 허용해 주세요.", "err", "마이크 꺼짐");
+    setStatus("마이크를 쓸 수 없어요. 주소창 왼쪽 자물쇠에서 마이크를 허용해 주세요.", "마이크 꺼짐", "err");
     $("startBtn").disabled = false;
     return;
   }
   for (const x of $("fields").querySelectorAll("button")) x.disabled = true;
   $("customField").disabled = true;
-  setStatus("면접관을 부르고 있어요", "", "연결 중");
-
-  const handlers = {
-    agentId,
-    onConnect: () => {
-      setStatus(`${f} 면접이 시작됐어요`, "", "연결됨");
-      $("startBtn").hidden = true;
-      $("stopBtn").hidden = false;
-      animate();
-    },
-    onDisconnect: () => {
-      setStatus("면접이 끝났어요. 대화 기록은 아래에 남아 있어요.", "", "끝남");
-      resetUI();
-    },
-    onMessage: (m) => {
-      const who = (m.source ?? m.role) === "user" ? "me" : "ai";
-      addMsg(who, m.message ?? m.text ?? "");
-    },
-    onModeChange: (m) => {
-      const mode = m?.mode ?? m;
-      $("orb").className = "orb " + (mode === "speaking" ? "speaking" : "listening");
-      setStatus(mode === "speaking" ? "면접관이 말하고 있어요" : "말씀하세요. 듣고 있어요", "", mode === "speaking" ? "면접관 차례" : "내 차례");
-    },
-    onError: (e) => {
-      console.error(e);
-      setStatus("연결에 문제가 생겼어요. 잠시 뒤 다시 시작해 주세요.", "err", "오류");
-    },
-  };
-
+  setStatus("면접관을 부르고 있어요", "연결 중", "on");
   try {
     conv = await Conversation.startSession({
-      ...handlers,
-      overrides: { agent: { prompt: { prompt: interviewPrompt(f) }, firstMessage: firstMessage(f) } },
+      agentId,
+      dynamicVariables: { field: f },
+      onConnect: () => {
+        setStatus(`${f} 면접이 시작됐어요`, "연결됨", "on");
+        $("startBtn").hidden = true;
+        $("stopBtn").hidden = false;
+        loop();
+      },
+      onDisconnect: () => {
+        setStatus("면접이 끝났어요. 대화 기록은 아래에 남아 있어요.", "끝남");
+        resetUI();
+      },
+      onMessage: (m) => {
+        const who = (m.source ?? m.role) === "user" ? "me" : "ai";
+        addMsg(who, m.message ?? m.text ?? "");
+      },
+      onModeChange: (m) => {
+        mode = m?.mode ?? m;
+        const speaking = mode === "speaking";
+        $("avatar").className = "avatar " + (speaking ? "speaking" : "listening");
+        setStatus(speaking ? "면접관이 말하고 있어요" : "말씀하세요. 듣고 있어요", speaking ? "면접관 차례" : "내 차례", speaking ? "on" : "me");
+      },
+      onError: (e) => {
+        console.error(e);
+        setStatus("연결에 문제가 생겼어요. 잠시 뒤 다시 시작해 주세요.", "오류", "err");
+      },
     });
   } catch (err) {
-    console.warn("분야 설정 없이 다시 시도", err);
-    try {
-      conv = await Conversation.startSession(handlers);
-    } catch (err2) {
-      console.error(err2);
-      setStatus("면접관과 연결하지 못했어요. 무료 사용 시간(한 달 15분)이 다 됐을 수도 있어요.", "err", "연결 실패");
-      resetUI();
-    }
+    console.error(err);
+    setStatus("면접관과 연결하지 못했어요. 무료 사용 시간(한 달 15분)이 다 됐을 수도 있어요.", "연결 실패", "err");
+    resetUI();
   }
 }
 
 $("startBtn").addEventListener("click", start);
 $("stopBtn").addEventListener("click", async () => {
   $("stopBtn").disabled = true;
-  try { await conv?.endSession(); } finally { $("stopBtn").disabled = false; resetUI(); setStatus("면접을 끝냈어요. 대화 기록은 아래에 남아 있어요.", "", "끝남"); }
+  try { await conv?.endSession(); } catch {}
+  $("stopBtn").disabled = false;
+  resetUI();
+  setStatus("면접을 끝냈어요. 대화 기록은 아래에 남아 있어요.", "끝남");
 });
 
 if (!agentId) {
   $("startBtn").disabled = true;
-  setStatus("면접관을 준비하고 있어요. 곧 열려요.", "", "준비 중");
+  setStatus("면접관을 준비하고 있어요. 곧 열려요.", "준비 중");
 }
 </script>
 </body>
