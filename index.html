@@ -118,7 +118,7 @@ footer a{color:inherit}
   <footer>음성: 일레븐랩스 ElevenAgents · 글꼴: Pretendard · 아이콘: Lucide · GitHub Pages로 배포</footer>
 </div>
 
-<script src="config.js"></script>
+<script src="config.js?v=2"></script>
 <script type="module">
 import { Conversation } from "https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.36.1/+esm";
 
@@ -219,6 +219,7 @@ async function start() {
   try {
     conv = await Conversation.startSession({
       agentId,
+      connectionType: "websocket",
       dynamicVariables: { field: f },
       onConnect: () => {
         setStatus(`${f} 면접이 시작됐어요`, "연결됨", "on");
